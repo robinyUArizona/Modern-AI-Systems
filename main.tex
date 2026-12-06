@@ -1,0 +1,1095 @@
+% -----------------------------------------------------------------------------
+% Document setup
+% -----------------------------------------------------------------------------
+\documentclass[11pt,letterpaper,landscape,oneside,openany]{book}
+
+% Fonts and page geometry
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[
+  landscape,
+  left=0.50in,
+  right=0.50in,
+  top=0.58in,
+  bottom=0.56in,
+  headheight=15pt,
+  headsep=12pt,
+  footskip=25pt
+]{geometry}
+
+% Layout, tables, graphics and utilities
+\usepackage{multicol}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+
+\setlength{\columnsep}{0.24in}
+\setlength{\columnseprule}{0pt}
+\setlength{\multicolsep}{0pt}
+
+% TikZ diagrams
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  fit,
+  backgrounds,
+  matrix,
+  calc,
+  shapes.geometric
+}
+
+% Callout boxes
+\usepackage[most]{tcolorbox}
+
+% Color palette
+\definecolor{Ink}{HTML}{172B40}
+\definecolor{Teal}{HTML}{087E83}
+\definecolor{Blue}{HTML}{35639A}
+\definecolor{Gold}{HTML}{A86C20}
+\definecolor{Muted}{HTML}{52677B}
+\definecolor{Line}{HTML}{C8D6DE}
+\definecolor{Paper}{HTML}{F1F6F8}
+\definecolor{Mint}{HTML}{E6F3F2}
+\definecolor{Warm}{HTML}{FCF3E6}
+
+% Hyperlinks and PDF metadata
+\usepackage[
+  colorlinks=true,
+  linkcolor=Teal,
+  urlcolor=Blue,
+  pdftitle={Modern AI Systems: From Transformers and LLMs to Production Chatbots},
+  pdfauthor={Robins Yadav}
+]{hyperref}
+
+% Global typography and spacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\linespread{0.97}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setlist{nosep,leftmargin=1.5em,topsep=3pt,itemsep=2pt}
+\setcounter{tocdepth}{0}
+\setcounter{secnumdepth}{2}
+
+% Heading styles
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\color{Ink}}
+  {\color{Teal}\large\MakeUppercase{Chapter \thechapter}}
+  {7pt}
+  {\Huge}
+  [\vspace{5pt}\color{Teal}\titlerule]
+\titlespacing*{\chapter}{0pt}{-18pt}{18pt}
+
+\titleformat{\section}
+  {\large\sffamily\bfseries\color{Ink}}
+  {\thesection}{0.55em}{}
+\titleformat{\subsection}
+  {\normalsize\sffamily\bfseries\color{Teal}}
+  {\thesubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+
+% Headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{Muted} MODERN AI \quad / \quad TRANSFORMERS + LLMS}
+\fancyhead[R]{\small\sffamily\color{Muted} CHEATSHEET}
+\fancyfoot[L]{\small\sffamily\color{Muted} Robins Yadav}
+\fancyfoot[R]{\small\sffamily\bfseries\color{Teal}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[L]{\small\sffamily\color{Muted} Robins Yadav}
+  \fancyfoot[R]{\small\sffamily\bfseries\color{Teal}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Captions and table column types
+\captionsetup{
+  hypcap=false,
+  font={small,sf},
+  labelfont={bf,color=Teal},
+  textfont={color=Muted},
+  justification=raggedright,
+  singlelinecheck=false,
+  skip=4pt
+}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.10}
+
+% Reusable text and callout commands
+\newcommand{\term}[1]{\textbf{\color{Ink}#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newtcolorbox{insight}[1]{%
+  enhanced,
+  colback=Mint,
+  colframe=Teal,
+  boxrule=0pt,
+  leftrule=2pt,
+  arc=1pt,
+  left=9pt,
+  right=9pt,
+  top=4pt,
+  bottom=4pt,
+  title={#1},
+  fonttitle=\sffamily\bfseries,
+  coltitle=Ink,
+  colbacktitle=Mint,
+  attach title to upper={\par\smallskip},
+  before skip=5pt,
+  after skip=5pt
+}
+\newtcolorbox{caution}[1]{%
+  enhanced,
+  colback=Warm,
+  colframe=Gold,
+  boxrule=0pt,
+  leftrule=2pt,
+  arc=1pt,
+  left=9pt,
+  right=9pt,
+  top=4pt,
+  bottom=4pt,
+  title={#1},
+  fonttitle=\sffamily\bfseries,
+  coltitle=Ink,
+  colbacktitle=Warm,
+  attach title to upper={\par\smallskip},
+  before skip=5pt,
+  after skip=5pt
+}
+\newcommand{\lead}[1]{%
+  \textit{\color{Muted}#1}\par
+  \nopagebreak[3]\vspace{2pt}%
+}
+\newcommand{\fig}[2]{%
+  \par\noindent
+  \begin{minipage}{\linewidth}
+    \centering
+    \begin{adjustbox}{max width=\linewidth}
+      #1
+    \end{adjustbox}
+    \par\vspace{2pt}
+    \captionof{figure}{#2}
+  \end{minipage}
+  \par\vspace{2pt}%
+}
+
+% TikZ styles and reusable pipeline diagram
+\tikzset{
+  nodebox/.style={
+    draw=Line,
+    fill=Paper,
+    rounded corners=3pt,
+    minimum height=10mm,
+    minimum width=24mm,
+    align=center,
+    font=\sffamily\small,
+    text=Ink,
+    inner sep=5pt
+  },
+  data/.style={nodebox,fill=Paper,draw=Blue!65},
+  model/.style={nodebox,fill=Mint,draw=Teal!75},
+  store/.style={nodebox,fill=Warm,draw=Gold!65},
+  flow/.style={-{Latex[length=2.1mm]},draw=Muted,semithick},
+  feedback/.style={flow,dashed,draw=Teal},
+  note/.style={font=\sffamily\scriptsize,text=Muted,align=center},
+  group/.style={draw=Line,dashed,rounded corners=5pt,inner sep=7pt}
+}
+\newcommand{\pipeline}[4]{%
+  \begin{tikzpicture}[node distance=7mm]
+    \node[data] (a) {#1};
+    \node[model,right=of a] (b) {#2};
+    \node[model,right=of b] (c) {#3};
+    \node[data,right=of c] (d) {#4};
+    \draw[flow] (a) -- (b);
+    \draw[flow] (b) -- (c);
+    \draw[flow] (c) -- (d);
+  \end{tikzpicture}%
+}
+
+% Code listings
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{Paper},
+  frame=single,
+  rulecolor=\color{Line},
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{Teal}\bfseries,
+  commentstyle=\color{Muted},
+  stringstyle=\color{Blue},
+  aboveskip=5pt,
+  belowskip=4pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt
+}
+
+% Continuous chapters in a single three-column reading flow.
+\makeatletter
+\newcommand{\flowchapter}[1]{%
+  \par\addvspace{9pt}%
+  \noindent\begin{minipage}{\linewidth}%
+    \refstepcounter{chapter}%
+    \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}%
+    \noindent{\sffamily\bfseries\color{Teal}\small CHAPTER \thechapter\par}%
+    \nobreak\vspace{2pt}%
+    {\sffamily\bfseries\color{Ink}\Large #1\par}%
+    \nobreak\vspace{2pt}%
+    {\color{Teal}\hrule height .65pt}%
+    \vspace{4pt}%
+  \end{minipage}%
+  \par\nopagebreak[3]%
+}
+\newcommand{\flowheading}[1]{%
+  \par\addvspace{10pt}%
+  \noindent\begin{minipage}{\linewidth}%
+    {\sffamily\bfseries\color{Ink}\Large #1\par}%
+    \nobreak\vspace{2pt}%
+    {\color{Teal}\hrule height .65pt}%
+    \vspace{4pt}%
+  \end{minipage}%
+  \par\nopagebreak[3]%
+}
+\newcommand{\flowcontents}{%
+  \flowheading{Contents}%
+  \begingroup
+    \small
+    \setlength{\parskip}{0pt}%
+    \@starttoc{toc}%
+  \endgroup
+}
+\renewcommand*\l@chapter[2]{%
+  \ifnum\c@tocdepth>\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 0pt
+    \setlength\@tempdima{1.65em}%
+    \begingroup
+      \parindent\z@
+      \rightskip\@pnumwidth
+      \parfillskip-\@pnumwidth
+      \leavevmode\bfseries
+      \advance\leftskip\@tempdima
+      \hskip-\leftskip #1
+      \nobreak\hfil\nobreak
+      \hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup
+  \fi
+}
+\makeatother
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt minus 2pt}
+
+\begin{document}
+\thispagestyle{plain}
+{\color{Ink}\sffamily\bfseries\fontsize{32}{36}\selectfont Modern AI Systems\par}
+{\sffamily\color{Muted}\Large From Transformers and LLMs to Production Chatbots\par}
+{\sffamily\color{Muted}\small Robins Yadav \quad / \quad \href{https://github.com/robinyUArizona}{GitHub: robinyUArizona}\par}
+\vspace{5pt}
+\begin{multicols}{3}
+\raggedcolumns
+
+\flowchapter{AI systems and modern chatbots}
+
+\lead{Begin with the system people use. A chatbot is an application built around a model, context, tools, safety controls and evaluation—not just a neural network.
+}
+
+\section{A chatbot is more than a language model}
+For a user, a chatbot appears to be a single conversational interface. Internally, a request usually passes through session state, instruction assembly, safety checks, retrieval or memory, model inference, tool calls and response post-processing. The model's learned parameters are one component in this larger system.
+
+\fig{\begin{tikzpicture}[node distance=3.8mm]
+\node[data,minimum width=34mm](u){User message};
+\node[store,below=of u,minimum width=34mm](s){Session state\\history + instructions};
+\node[model,below=of s,minimum width=34mm](g){Safety checks\\and request routing};
+\node[store,below=of g,minimum width=34mm](x){Retrieval, memory\\and tool context};
+\node[model,below=of x,minimum width=34mm](m){LLM or\\multimodal model};
+\node[data,below=of m,minimum width=34mm](o){Answer, citations\\or tool result};
+\draw[flow](u)--(s);\draw[flow](s)--(g);\draw[flow](g)--(x);\draw[flow](x)--(m);\draw[flow](m)--(o);
+\draw[feedback](m.east) -- ++(8mm,0) |- (x.east);
+\end{tikzpicture}}{A simplified modern chatbot request path. Tool calls and retrieval can create a loop before the final response.}
+\[
+\begin{aligned}
+\text{answer}
+  &=\operatorname{Generate}_{\theta}(\text{instructions}+\text{history}\\[-2pt]
+    &\qquad+\text{retrieved context}+\text{tool results}).
+\end{aligned}
+\]
+The equation is a useful system-level abstraction: the model generates tokens, but the application decides what context is allowed to reach it and what happens after generation.
+
+\section{Chatbot, assistant, agent and workflow}
+\par\noindent\begin{tabularx}{\linewidth}{L{.30\linewidth}Y}\toprule
+\textbf{System} & \textbf{Defining behavior}\\\midrule
+Chatbot & Conversational input and generated responses; it may have no external actions.\\
+Assistant & Helps with a user goal using context, retrieval, structured outputs or approved tools.\\
+Agent & Maintains state and takes one or more actions, often choosing the next step from intermediate results.\\
+Workflow & A mostly predetermined sequence of calls, checks and tools; easier to test and audit than open-ended planning.\\\bottomrule\end{tabularx}\par
+
+\begin{insight}{Recommended mental model}
+Think in layers: \textbf{model} for learned prediction, \textbf{context} for task-specific information, \textbf{orchestration} for routing and tools, and \textbf{controls} for safety, permissions, evaluation and operations. A larger model does not automatically make the whole system more reliable.
+\end{insight}
+
+\section{The learning path}
+First understand the request path and the difference between a model, an assistant and an agent. Then learn tokens, embeddings, language modeling and attention; after that, study training, inference, retrieval, tools and evaluation. This order lets readers connect each mathematical component to a visible role in a real AI application.
+
+\flowchapter{Language modeling foundations}
+
+\lead{A language model sits on a pipeline: generation, text processing, tokenization, representations and next-token prediction. These foundations connect the mathematics to the behavior of an LLM.}
+
+\section{Generative modeling foundations}
+
+\subsection{Generative and discriminative models}
+A discriminative model learns to predict an outcome directly from an observation, often by estimating $p(y\mid x)$ or a decision function. A generative model learns a data distribution, such as $p(x)$, a conditional distribution $p(x\mid c)$, or a joint distribution $p(x,y)$. It can sample from that distribution or use it for inference. For classification, a joint model can obtain a posterior using Bayes' rule:
+\[p(y\mid x)=\frac{p(x\mid y)p(y)}{p(x)}.\]
+
+\fig{\begin{tikzpicture}[scale=.9]
+\foreach \shift/\name in {0/Discriminative,6.6/Generative}{\begin{scope}[xshift=\shift cm]
+\draw[->,Muted] (0,0)--(4.8,0) node[right,note]{$x_1$};\draw[->,Muted](0,0)--(0,3) node[above,note]{$x_2$};
+\foreach \x/\y in {.8/1.5,1.1/2.1,1.4/1.6,1.7/2.3,1.3/1,2/1.8}{\fill[Blue](\x,\y) circle(2pt);}
+\foreach \x/\y in {2.7/.9,3.2/1.1,3.4/1.6,3.8/.7,4.1/1.3,3.5/.5}{\fill[Teal](\x,\y) circle(2pt);}
+\node[font=\sffamily\bfseries\small,text=Ink] at (2.3,3.25){\name};
+\end{scope}}
+\draw[Gold,very thick] (1.9,.1)--(3.1,2.8);\node[note] at (2.3,-.45){Learn a separating boundary};
+\draw[Blue,thick] (8,1.65) ellipse (1.02 and .85);\draw[Teal,thick] (10,1.05) ellipse (1.05 and .75);\node[note] at (8.9,-.45){Learn class-conditional distributions};
+\end{tikzpicture}}{Two ways to model labeled data. The ellipses are illustrative density contours, not fitted distributions.}
+\par\noindent\begin{tabularx}{\linewidth}{L{.22\linewidth}YY}\toprule
+ & \textbf{Discriminative} & \textbf{Generative}\\\midrule
+Typical objective & Predict label or score & Model or sample a distribution\\
+Examples & Logistic regression, SVM, random forest & Naive Bayes, GMM, autoregressive LM, VAE, diffusion\\
+Example application & Classify equipment failure & Generate a maintenance summary from evidence\\\bottomrule\end{tabularx}\par
+
+\subsection{The generative modeling lifecycle}
+
+\fig{\pipeline{Collect and\\prepare data}{Train\\model}{Evaluate and\\align}{Deploy and\\monitor}}{A simplified lifecycle. Feedback from evaluation and operations informs later releases.}
+Training normally involves a forward pass, computation of a loss, backpropagation and an optimizer update. At deployment, parameters are normally fixed; an inference algorithm samples or selects outputs. A production team also needs dataset governance, versioning, evaluation and release gates.
+
+\subsection{Model families and modalities}
+\par\noindent\begin{tabularx}{\linewidth}{L{.24\linewidth}YY}\toprule
+\textbf{Family} & \textbf{Core idea} & \textbf{Examples / uses}\\\midrule
+Auto-regressive & Factorize a sequence into conditional next-step predictions & GPT-style LMs, WaveNet\\
+Variational autoencoder & Learn a latent distribution and decoder with a variational objective & Latent representation, generation\\
+GAN & Generator competes with discriminator & StyleGAN, BigGAN, image synthesis\\
+Diffusion & Learn to reverse a corruption process & Stable Diffusion, image/video generation\\
+Encoder--decoder & Map input sequence to output sequence & T5, translation, summarization\\\bottomrule\end{tabularx}\par
+
+\begin{insight}{Engineering perspective}
+Choose the smallest approach that meets the need. For a deterministic status code, use a rule or classifier; for explaining evidence in natural language, a language model may be useful. For the latter, measure factual correctness and cost, not just fluency.
+\end{insight}
+
+\subsection{Choosing a generative architecture}
+\par\noindent\begin{tabularx}{\linewidth}{L{.26\linewidth}Y}
+\toprule \textbf{Problem} & \textbf{Candidate approach}\\\midrule
+Draft a report from measurements & Language model with structured input and validated output.\\
+Generate an image from a description & Conditional diffusion or another image generation model.\\
+Detect an anomalous observation & Start with statistical or discriminative methods; generation is optional.\\
+Generate synthetic sensor sequences & A time-series generative model, validated against real distributions and physical constraints.\\\bottomrule
+\end{tabularx}\par
+A useful baseline is deliberately simple. Compare new methods against the baseline using the same data split, evaluation criteria and resource constraints. A system's lifecycle includes continuous feedback, but model updates should be controlled releases rather than automatic reactions to every new example.
+
+\section{Natural language processing and tokenization}
+
+\lead{Before a Transformer can process language, text must be represented in a form a computer can use. Classical NLP is still useful for baselines, search and interpretable features.}
+
+\subsection{The NLP pipeline}
+
+\fig{\pipeline{Raw text}{Text\\processing}{Feature\\representation}{Task model}}{The three processing stages in classical NLP, beginning with raw input. Modern deep models learn many features internally.}
+A corpus is a collection of documents; a document is one text unit, and a vocabulary is the set of modeled terms or tokens. Common NLP applications include classification, sentiment analysis, named entity recognition, information retrieval, question answering, translation and summarization.
+
+\subsection{Cleaning and linguistic structure}
+\par\noindent\begin{tabularx}{\linewidth}{L{.25\linewidth}YY}\toprule
+\textbf{Operation} & \textbf{Purpose} & \textbf{Example}\\\midrule
+Cleaning & Remove task-irrelevant noise & Strip HTML when not meaningful\\
+Normal-ization & Standardize selected forms & Lowercase for a case-insensitive index\\
+Tokenization & Split text into units & Sentence, word, subword or byte\\
+Stopword removal & Reduce high-frequency terms if useful & Remove ``the'' for a simple bag of words\\
+Stemming & Heuristically truncate terms & connected $\to$ connect\\
+Lem-matization & Recover dictionary form & was $\to$ be\\
+POS tagging & Assign grammatical roles & pump: noun; failed: verb\\
+NER & Identify named spans & equipment ID, organization, location\\
+Parsing / coreference & Infer syntax / referenced entities & ``it'' refers to the pump\\\bottomrule\end{tabularx}\par
+
+\begin{caution}{Do not clean away the signal}
+Negation can reverse sentiment; punctuation, casing and spaces may matter for language models and equipment identifiers. Do not remove stopwords before POS tagging indiscriminately. For pretrained Transformers, usually preserve text and follow the model's tokenizer contract. Libraries such as NLTK and spaCy are helpful for classical tasks.
+\end{caution}
+
+\subsection{Tokenization strategies}
+A tokenizer maps a string into integer IDs from a fixed vocabulary. Unknown and padding symbols such as \code{[UNK]} and \code{[PAD]} are tokenizer-specific; byte fallback can avoid unknown characters, and some decoder models do not have a separate padding symbol.
+
+\fig{\begin{tikzpicture}[node distance=4mm]
+\foreach \y/\lab/\items in {0/Word/{pump,overheating},-0.9/Subword/{pump,over,heat,ing},-1.8/Character/{p,u,m,p,\ldots},-2.7/Byte IDs/{112,117,109,112,\ldots}}{\node[note,anchor=east,font=\sffamily\small] at (0,\y){\lab};\foreach \item [count=\i] in \items {\node[data,minimum width=14mm,minimum height=6.5mm,inner sep=3pt] at ({0.3+1.55*\i},\y){\item};}}
+\end{tikzpicture}}{Illustrative segmentation of ``pump overheating.'' Real subword boundaries depend on the tokenizer.}
+\par\noindent\begin{tabularx}{\linewidth}{L{.19\linewidth}YY}\toprule
+\textbf{Unit} & \textbf{Advantage} & \textbf{Trade-off}\\\midrule
+Word & Short, readable sequences & Large vocabulary; unseen words\\
+Subword & Reuse frequent fragments & More tokens; model-specific segmentation\\
+Character & Small alphabet & Long sequences; harder patterns\\
+Byte & Represents any byte sequence & Can greatly increase sequence length\\\bottomrule\end{tabularx}\par
+\textbf{Byte-pair encoding (BPE)} learns frequent merges of neighboring symbols. A Unigram tokenizer starts with candidate pieces and learns a probabilistic vocabulary, pruning less useful pieces. Both balance vocabulary size against sequence length.
+
+\begin{lstlisting}[language=Python,caption={Minimal tokenizer interface; exact APIs depend on the model.}]
+text = "pump overheating"
+ids = tokenizer.encode(text, add_special_tokens=True)
+pieces = tokenizer.convert_ids_to_tokens(ids)
+print(list(zip(pieces, ids)))
+\end{lstlisting}
+
+\subsection{Worked example: token budgets}
+If a maintenance report averages 1,200 tokens and an engineer retrieves four reports, the retrieved context alone is 4,800 tokens. A 300-token instruction, 200-token question/history and a reserved 700-token answer require a total budget of 6,000 tokens. The actual token count must be measured with the target model's tokenizer.
+
+\section{Text representations and embeddings}
+
+\lead{Representations convert language into vectors. The choice of representation determines what a search or learning system can distinguish.}
+
+\subsection{Bag of words and $n$-grams}
+A bag-of-words (BoW) vector counts occurrences of vocabulary terms, losing word order. An $n$-gram is a contiguous sequence of $n$ tokens; bigrams can retain local order. An $n$-gram language model approximates the next-token distribution with a fixed history, a Markov assumption.
+\[p(w_t\mid w_1,\ldots,w_{t-1})\approx p(w_t\mid w_{t-n+1},\ldots,w_{t-1}).\]
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Document & pump & hot & motor & normal\\\midrule
+pump hot pump & 2&1&0&0\\
+motor normal &0&0&1&1\\
+pump motor hot &1&1&1&0\\\bottomrule\end{tabular}\end{center}
+
+\subsection{TF--IDF}
+Term frequency rewards frequent terms within a document; inverse document frequency downweights terms occurring in many documents. One simple unsmoothed convention is
+\[\begin{aligned}\mathrm{tf}(t,d)&=\frac{c(t,d)}{|d|},\\ \mathrm{idf}(t)&=\log\frac{N}{\mathrm{df}(t)},\\ \mathrm{tfidf}(t,d)&=\mathrm{tf}(t,d)\,\mathrm{idf}(t).\end{aligned}\]
+For the three documents above, $\mathrm{df}(\text{hot})=2$. In document 1, $\mathrm{tf}=1/3$ and the weight is $(1/3)\log(3/2)\approx0.135$. Implementations may use smoothed IDF, raw counts and vector normalization; the conventions must match between indexing and querying.
+\textbf{Scikit-learn tools:} \code{CountVectorizer} produces counts; \code{TfidfTransformer} reweights a count matrix; \code{TfidfVectorizer} combines the two.
+
+\subsection{Dense word embeddings}
+An embedding maps an item to a learned vector $x\in\mathbb R^d$. Unlike sparse count representations, dense embeddings can express semantic relationships. Word2vec trains a prediction objective; GloVe learns from global word co-occurrence statistics; fastText also models character subwords.
+
+\fig{\begin{tikzpicture}[node distance=4mm]
+\node[data](a){hot};\node[data,below=of a](b){bearing};\node[data,below=of b](c){motor};\node[model,right=13mm of b](m){CBOW};\node[store,right=10mm of m](o){pump};\draw[flow](a)--(m);\draw[flow](b)--(m);\draw[flow](c)--(m);\draw[flow](m)--(o);\node[note,above=3mm of m]{Predict center};
+\node[data,below=17mm of c](p){pump};\node[model,right=13mm of p](s){Skip-gram};\node[store,right=10mm of s](t){hot\\bearing\\motor};\draw[flow](p)--(s);\draw[flow](s)--(t);\node[note,above=3mm of s]{Predict context};
+\end{tikzpicture}}{CBOW predicts a center word from context; skip-gram predicts context words from the center word.}
+Static embeddings give one vector to a word regardless of context. Contextual models such as BERT instead compute representations conditioned on nearby tokens; ``cell'' in ``battery cell'' and ``blood cell'' can receive different embeddings. Analogy arithmetic such as $\mathrm{king}-\mathrm{man}+\mathrm{woman}\approx\mathrm{queen}$ is an empirical illustration, not a mathematical identity.
+
+\subsection{Cosine similarity and distance}
+For nonzero vectors $u,v$,
+\[\cos(u,v)=\frac{u^\top v}{\lVert u\rVert_2\lVert v\rVert_2}\in[-1,1].\]
+
+\fig{\begin{tikzpicture}[scale=.9]
+\foreach \s/\label in {0/Aligned,4.3/Orthogonal,8.6/Opposite}{\begin{scope}[xshift=\s cm]\draw[->,Line](0,0)--(2.2,0);\draw[->,Line](0,0)--(0,2.1);\node[note] at (.7,-.6){\label};\end{scope}}
+\draw[flow,Blue,very thick](0,0)--(1.8,1.3);\draw[flow,Teal,very thick](0,0)--(1.35,1.15);\node[note] at (.8,-.95){$\cos\theta\approx1$};
+\draw[flow,Blue,very thick](4.3,0)--(6,0);\draw[flow,Teal,very thick](4.3,0)--(4.3,1.65);\node[note] at (5.1,-.95){$\cos\theta=0$};
+\draw[flow,Blue,very thick](8.6,0)--(10.25,0);\draw[flow,Teal,very thick](8.6,0)--(7.15,0);\node[note] at (9.4,-.95){$\cos\theta=-1$};
+\end{tikzpicture}}{Cosine measures direction, not vector magnitude. Orthogonality does not imply statistical independence.}
+\textbf{Worked example.} For $u=(1,2)$ and $v=(2,1)$, the dot product is 4 and both norms equal $\sqrt5$, so the cosine is $0.8$. For unit-normalized vectors, squared Euclidean distance is $2-2\cos(u,v)$.
+
+\begin{lstlisting}[language=Python,caption={Cosine similarity for two embedding vectors.}]
+import numpy as np
+
+def cosine(u, v):
+    return (u @ v) / (np.linalg.norm(u) * np.linalg.norm(v))
+
+score = cosine(np.array([1., 2.]), np.array([2., 1.]))
+\end{lstlisting}
+
+\subsection{Classical downstream tasks}
+\textbf{Sentiment analysis} estimates polarity or emotion; negation and intensifiers change meaning. Subjectivity classification distinguishes opinion from factual statements. \textbf{Topic modeling} discovers recurring themes: LDA models documents as mixtures of topics and topics as distributions over words; LSA uses truncated SVD on a document-term matrix. Human interpretation and validation remain important. Gensim, spaCy and scikit-learn can support classical baselines.
+
+\section{Language modeling and generation}
+
+\lead{A language model assigns probabilities to token sequences. Generation is repeated conditional prediction.}
+
+\subsection{Autoregressive factorization}
+Let $x=(x_1,\dots,x_T)$ be a sequence of token IDs. The chain rule gives
+\[p_\theta(x)=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t}).\]
+A model produces a vector of logits $z\in\mathbb R^V$, one per vocabulary token. Softmax converts logits into a distribution. During training, known target tokens are used to condition predictions; during autoregressive generation, sampled tokens become the next inputs.
+
+\fig{\begin{tikzpicture}[node distance=6mm]
+\node[data](a){Pump is};\node[model,right=of a](b){Language\\model};\node[data,right=of b](c){hot};\node[store,below=9mm of b](d){Pump is hot};\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[feedback](c.south)|-(d.east);\draw[feedback](d.west)-|(a.south);\end{tikzpicture}}{Autoregressive generation appends each selected token to the context for the next prediction.}
+
+\subsection{Decoding and sampling}
+Temperature $\tau>0$ rescales logits before softmax:
+\[p_i(\tau)=\frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}.\]
+Smaller temperature concentrates probability on high-logit tokens; larger temperature flattens the distribution. Greedy decoding selects the highest-scoring token. It is not identical to arbitrary low-temperature sampling, and deterministic settings do not always guarantee identical outputs across serving environments.
+
+\fig{\begin{tikzpicture}[x=1cm,y=2.5cm]
+\foreach \s/\lab/\vals in {0/Low temperature/{.78,.17,.05},4.5/High temperature/{.46,.33,.21}}{\begin{scope}[xshift=\s cm]\draw[->,Muted](0,0)--(3.5,0);\draw[->,Muted](0,0)--(0,1.05);\foreach \v [count=\i] in \vals {\fill[Teal!75] ({.15+.9*\i},0) rectangle ({.72+.9*\i},\v);\node[note] at ({.435+.9*\i},-.09){\i};}\node[note,anchor=south] at (1.75,1.07){\lab};\end{scope}}
+\end{tikzpicture}}{Illustrative token distributions: low temperature is more concentrated; high temperature is more diverse.}
+\par\noindent\begin{tabularx}{\linewidth}{L{.23\linewidth}Y}\toprule
+\textbf{Strategy} & \textbf{How it works}\\\midrule
+Greedy & Select argmax at every step. Fast but may become repetitive.\\
+Top-$k$ & Sample only among the $k$ highest-probability tokens.\\
+Top-$p$ (nucleus) & Keep the smallest sorted set whose cumulative probability reaches $p$.\\
+Beam search & Track multiple candidate sequences; useful for constrained sequence tasks.\\\bottomrule\end{tabularx}\par
+
+\begin{lstlisting}[language=Python,caption={Simplified autoregressive decoding loop.}]
+context = prompt_ids[:]
+for _ in range(max_new_tokens):
+    logits = model(context)[-1]       # final position
+    probs = softmax(logits / temperature)
+    probs = keep_top_p(probs, p=0.90)
+    next_id = sample(probs)
+    context.append(next_id)
+    if next_id == eos_id:
+        break
+\end{lstlisting}
+
+\subsection{Context windows and prompting}
+The context window is the model's supported token budget, normally shared by input and generated output, subject to the serving interface. System instructions, history, tool results, retrieved documents and current user content all consume it. Long context does not guarantee reliable use of every piece of evidence; retrieval, ordering and distractors matter.
+Zero-shot prompting specifies a task without demonstrations. Few-shot prompting includes examples. Structured prompts separate instructions, evidence and requested output format. Conversation history is application-managed context, not an automatic update to model weights.
+
+\begin{insight}{A useful prompt contract}
+Ask the assistant to cite supplied maintenance passages, separate measured sensor data from hypotheses, and abstain when evidence is insufficient. Use a schema for the output: equipment ID, observations, supporting sources, uncertainty and proposed human review. Validate the schema outside the model.
+\end{insight}
+
+\flowchapter{Inside the Transformer}
+
+\lead{Self-attention replaces sequential recurrence with learned interactions between token representations. This chapter builds the computation from tensor shapes to complete blocks.}
+
+\section{From RNN to self-attention}
+RNNs process a sequence through recurrent hidden states; LSTMs add gates and a memory cell to improve long-range information flow. Transformers instead compute token interactions directly with attention. Training can process positions in parallel, although causal generation remains sequential across output tokens.
+
+\section{Input embeddings and position}
+For $n$ tokens and model width $d$, look up rows of an embedding table $E\in\mathbb R^{V\times d}$ to obtain $X\in\mathbb R^{n\times d}$. Without position information, unmasked self-attention is permutation-equivariant. The original Transformer adds sinusoidal encodings:
+\[\begin{aligned}PE_{(p,2i)}&=\sin(p/10000^{2i/d}),\\ PE_{(p,2i+1)}&=\cos(p/10000^{2i/d}).\end{aligned}\]
+Learned absolute position embeddings, relative position biases and rotary position embeddings (RoPE) are alternatives. RoPE rotates query/key pairs by position-dependent angles so their dot products encode relative position information. It does not remove a model's practical context-length limits.
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](a){Token IDs};\node[model,right=of a](b){Embedding\\lookup};\node[model,right=of b](c){Combine\\position};\node[data,right=of c](d){$X\in\mathbb R^{n\times d}$};\node[store,below=of c](e){Position\\signal};\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);\draw[flow](e)--(c);\end{tikzpicture}}{Input representations for an additive position scheme. RoPE instead acts inside attention on query/key vectors.}
+
+\section{Scaled dot-product attention}
+Queries describe what a position is looking for; keys describe what positions offer for matching; values carry information to aggregate. Learned projections are
+\[Q=XW_Q,\quad K=XW_K,\quad V=XW_V.\]
+With $Q,K\in\mathbb R^{n\times d_k}$ and $V\in\mathbb R^{n\times d_v}$,
+\[\mathrm{Attn}(Q,K,V)=\underbrace{\mathrm{softmax}_{\rm row}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)}_{A\in\mathbb R^{n\times n}}V.\]
+$M$ masks disallowed positions. Division by $\sqrt{d_k}$ controls the scale of dot products as the key dimension grows, helping avoid overly saturated softmax. Self-attention draws Q, K, V from the same sequence; cross-attention takes queries from one sequence and keys/values from another.
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](q){$Q$};\node[data,below=of q](k){$K^\top$};\node[model,right=8mm of q,yshift=-8mm](dot){Dot product\\$QK^\top$};\node[model,right=of dot](soft){Scale, mask\\and softmax};\node[model,right=of soft](mul){Weighted\\sum};\node[data,below=of mul](v){$V$};\node[data,right=of mul](o){Output};\draw[flow](q)--(dot);\draw[flow](k)--(dot);\draw[flow](dot)--(soft);\draw[flow](soft)--(mul);\draw[flow](v)--(mul);\draw[flow](mul)--(o);\end{tikzpicture}}{Scaled dot-product attention. The attention matrix contains a row of weights for each query position.}
+
+\section{Worked attention example}
+Take a single query $q=(1,0)$ and keys $k_1=(1,0)$, $k_2=(0,1)$, with $d_k=2$. The scaled scores are $(1/\sqrt2,0)$; softmax yields approximately $(0.670,0.330)$. For values $v_1=(2,0)$ and $v_2=(0,4)$, the output is
+\[0.670(2,0)+0.330(0,4)=(1.34,1.32).\]
+Attention is therefore a learned, query-dependent weighted average of value vectors, not merely a search for the single most similar key.
+
+\section{Causal masking}
+An autoregressive model must not see future targets during training. Its causal mask permits position $i$ to attend only to positions $j\leq i$. Padding masks separately exclude padded positions.
+
+\fig{\begin{tikzpicture}[x=.7cm,y=.7cm]
+\foreach \i in {1,...,5}{\node[note] at (\i,0.7){\i};\node[note] at (.05,-\i+1){\i};\foreach \j in {1,...,5}{\ifnum\j>\i\relax\fill[Paper,draw=white](\j-.45,-\i+.55)rectangle(\j+.45,-\i+1.45);\node[note] at (\j,-\i+1){$-\infty$};\else\fill[Teal!65,draw=white](\j-.45,-\i+.55)rectangle(\j+.45,-\i+1.45);\node[font=\small,text=white] at (\j,-\i+1){0};\fi}}
+\node[note] at (3,1.35){Key position $j$};\node[note,rotate=90] at (-.65,-2){Query position $i$};\node[note,anchor=west,text width=4cm] at (6,-1.8){Teal: allowed before softmax.\\Gray: masked; probability becomes zero.};\end{tikzpicture}}{A five-token causal attention mask. The diagonal includes the current position.}
+
+\section{Multi-head and grouped-query attention}
+Multiple heads learn distinct projection matrices, then concatenate and project their outputs:
+\[\begin{aligned}H_i&=\mathrm{Attn}(Q_i,K_i,V_i),\\ \mathrm{MHA}(X)&=\mathrm{Concat}(H_1,\dots,H_h)W_O.\end{aligned}\]
+For standard MHA with $d=768$ and 12 heads, each head is typically 64-dimensional. Grouped-query attention (GQA) shares one K/V head across a group of query heads; multi-query attention (MQA) shares one K/V head across all query heads. Sharing mainly reduces KV-cache storage and memory traffic, with architecture-dependent quality and throughput trade-offs.
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](x){Input $X$};\node[model,right=11mm of x,yshift=13mm](a){Head 1};\node[model,right=11mm of x](b){Head 2};\node[model,right=11mm of x,yshift=-13mm](c){Head $h$};\node[model,right=11mm of b](d){Concatenate};\node[model,right=of d](e){Output\\projection};\foreach \n in {a,b,c}{\draw[flow](x)--(\n);\draw[flow](\n)--(d);}\draw[flow](d)--(e);\end{tikzpicture}}{Parallel attention heads learn different projections of the same input.}
+
+\section{Feed-forward networks, residuals and normalization}
+Each position is transformed by a shared feed-forward network, typically expanding to a larger hidden dimension and projecting back:
+\[\mathrm{FFN}(x)=W_2\,\sigma(W_1x+b_1)+b_2.\]
+For column-vector convention, $W_1\in\mathbb R^{d_{ff}\times d}$ and $W_2\in\mathbb R^{d\times d_{ff}}$. Residual connections add a block's input to its output, helping gradient flow. LayerNorm normalizes features within each token. Many decoder architectures instead use pre-normalization and RMSNorm; gated FFNs such as SwiGLU are common alternatives to a simple ReLU FFN.
+
+\fig{\begin{tikzpicture}[node distance=4mm]
+\node[data](x) at (0,0){Residual\\stream $x$};
+\node[model](n) at (3.1,0){RMSNorm /\\LayerNorm};
+\node[model](a) at (6.2,0){Causal self-\\attention};
+\node[nodebox,minimum width=15mm](s) at (9.3,0){Add};
+\node[model](n2) at (9.3,-2.0){Normalization};
+\node[model](f) at (6.2,-2.0){Feed-forward\\network};
+\node[nodebox,minimum width=15mm](s2) at (3.1,-2.0){Add};
+\node[data](o) at (0,-2.0){Next block};
+\foreach \u/\v in {x/n,n/a,a/s,s/n2,n2/f,f/s2,s2/o}{\draw[flow](\u)--(\v);}
+\draw[feedback](x.north) -- ++(0,.55) -| (s.north);
+\draw[feedback](s.east) -- ++(.62,0) |- ([yshift=-.55cm]n2.south) -| (s2.south);
+\node[note] at (4.65,1.25){Residual connection};
+\node[note] at (6.2,-3.25){Residual connection};
+\end{tikzpicture}}{A modern pre-normalized decoder block. The original 2017 architecture uses post-normalization.}
+
+\section{Tensor-shape checklist}
+For a batch of $B$ sequences of length $n$ and $h$ query heads, typical tensors are input $[B,n,d]$, queries $[B,h,n,d_k]$, keys $[B,h_{kv},n,d_k]$, attention weights (conceptually) $[B,h,n,n]$, and final hidden states $[B,n,d]$. For ordinary full self-attention, the attention score computation grows quadratically with $n$. GQA changes the number of key/value heads, not the number of query positions. Efficient kernels can avoid explicitly storing the full attention matrix.
+
+\section{Implementation intuition: causal attention}
+The following small NumPy example implements one attention head, excluding learned projections and padding. It is meant to expose the calculation rather than compete with optimized GPU kernels.
+\begin{lstlisting}[language=Python,caption={Reference implementation of one causal attention head.}]
+import numpy as np
+
+def causal_attention(q, k, v):
+    # q, k: [n, d_k]; v: [n, d_v]
+    n, d_k = q.shape
+    scores = (q @ k.T) / np.sqrt(d_k)
+    future = np.triu(np.ones((n, n), dtype=bool), k=1)
+    scores = np.where(future, -np.inf, scores)
+    # Subtract the row maximum for numerical stability.
+    scores -= scores.max(axis=-1, keepdims=True)
+    weights = np.exp(scores)
+    weights /= weights.sum(axis=-1, keepdims=True)
+    return weights @ v
+\end{lstlisting}
+Each output row is a weighted combination of allowed value vectors. The first row can attend only to its own value. As a test, modify the last token's value and verify that earlier output rows remain unchanged. For cross-attention, query and key lengths may differ and the mask must match the corresponding dimensions.
+
+\begin{insight}{Why context length matters}
+Doubling the sequence length from 2,048 to 4,096 increases the number of score entries per dense attention head from roughly 4.2 million to 16.8 million. This quadratic growth motivates IO-efficient attention kernels, sparse attention schemes and careful context budgeting. The best choice depends on hardware, workload and quality requirements.
+\end{insight}
+
+\flowchapter{Transformer architectures and LLMs}
+
+\lead{Different attention masks and connections produce different model families. Select the architecture by the job it needs to perform.}
+
+\section{Encoder, decoder and encoder--decoder}
+The original Transformer has an encoder stack and a decoder stack (six layers each in the base configuration). The encoder contextualizes source tokens bidirectionally. The decoder uses masked self-attention and cross-attention to the encoder output before predicting the next target token.
+
+\fig{\includegraphics[width=\linewidth]{figures/transformer_architecture.png}}{The original encoder--decoder Transformer architecture: embeddings and positional encodings feed repeated self-attention, cross-attention, feed-forward and residual-normalization blocks.}
+\par\noindent\begin{tabularx}{\linewidth}{L{.23\linewidth}YY}\toprule
+\textbf{Architec-ture} & \textbf{Training / attention} & \textbf{Typical use}\\\midrule
+Encoder-only (BERT, RoBERTa) & Bidirectional input; masked token prediction in BERT & Classification, extraction, embeddings\\
+Decoder-only (GPT, LLaMA, Mistral, Gemma) & Causal next-token prediction & Chat, completion, code generation\\
+Encoder--decoder (T5) & Encode source, autoregressively decode target & Translation, text-to-text tasks\\\bottomrule\end{tabularx}\par
+
+\section{A LLaMA-style decoder}
+LLaMA-family architectures use a decoder-only Transformer. Common design elements in this family include RoPE, pre-normalization with RMSNorm, gated feed-forward layers and causal self-attention. Particular releases differ in depth, width, head sharing, vocabulary and training recipes. A generic next-token path is:
+
+\fig{\begin{tikzpicture}[
+  node distance=3mm and 3.5mm,
+  compact/.style={nodebox,font=\sffamily\scriptsize,minimum width=18mm,minimum height=8mm,inner sep=2.5pt},
+  compactdata/.style={data,compact},
+  compactmodel/.style={model,compact},
+  compactstore/.style={store,compact}
+]
+\node[compactdata] (tokens) {Token\\IDs};
+\node[compactmodel,right=of tokens] (embed) {Token\\embedding};
+
+\node[compactmodel,right=of embed,yshift=4.7mm] (norm1) {RMSNorm};
+\node[compactmodel,right=of norm1] (attn) {GQA +\\RoPE};
+\node[nodebox,fill=Paper,draw=Blue!65,font=\sffamily\scriptsize,minimum width=9mm,minimum height=8mm,inner sep=2pt,right=of attn] (add1) {+};
+\node[compactmodel,below=4.7mm of norm1] (norm2) {RMSNorm};
+\node[compactmodel,right=of norm2] (ffn) {SwiGLU\\FFN};
+\node[nodebox,fill=Paper,draw=Blue!65,font=\sffamily\scriptsize,minimum width=9mm,minimum height=8mm,inner sep=2pt,right=of ffn] (add2) {+};
+\node[group,fit=(norm1)(attn)(add1)(norm2)(ffn)(add2),label={[font=\sffamily\scriptsize\bfseries\color{Ink}]below:Decoder block $\times L$}] (block) {};
+
+\node[compactstore,above=of attn] (cache) {KV cache};
+\node[compactmodel,right=8mm of add1,yshift=-4.7mm] (normout) {RMSNorm};
+\node[compactmodel,right=of normout] (head) {LM\\head};
+\node[compactdata,right=of head] (logits) {Logits /\\next token};
+
+\draw[flow] (tokens) -- (embed);
+\draw[flow] (embed.east) -- ++(2mm,0) |- (norm1.west);
+\draw[flow] (norm1) -- (attn);
+\draw[flow] (attn) -- (add1);
+\draw[flow] (add1) -- ++(2mm,0) |- (norm2.west);
+\draw[flow] (norm2) -- (ffn);
+\draw[flow] (ffn) -- (add2);
+\draw[flow] (add2.east) -- ++(2mm,0) |- (normout.west);
+\draw[flow] (normout) -- (head);
+\draw[flow] (head) -- (logits);
+\draw[feedback] (embed.south) -- ++(0,-3mm) -| (add1.south);
+\draw[feedback] (add1.south) -- ++(0,-7mm) -| (add2.south);
+\draw[feedback] (attn.north) -- (cache.south);
+\end{tikzpicture}}{A compact LLaMA-style decoder-only path. RoPE is applied inside attention, KV states are cached during decoding, and residual paths surround the attention and SwiGLU sublayers.}
+
+\section{Dense versus mixture-of-experts}
+A dense FFN uses its full set of weights for every token. Mixture-of-experts (MoE) models use a router to select a subset $S(x)$ of experts and combine their weighted outputs:
+\[y=\sum_{i\in S(x)}g_i(x)E_i(x).\]
+MoE increases total parameter capacity without activating all experts per token. Routing, load balancing, expert communication and memory placement can complicate training and serving. Total parameters and active parameters are different quantities.
+
+\begin{lstlisting}[language=Python,caption={Top-$k$ mixture-of-experts routing sketch.}]
+weights = softmax(router(token_state))
+selected = top_k(weights, k=2)
+output = sum(weights[i] * experts[i](token_state)
+             for i in selected)
+\end{lstlisting}
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](x){Token state};\node[model,right=of x](r){Router\\top-2};\foreach \i in {1,...,4}{\node[nodebox,minimum width=25mm] (e\i) at (7,{2.1-.95*\i}){Expert \i};}\node[model,right=18mm of e2,yshift=-4mm](o){Weighted\\sum};\draw[flow](x)--(r);\foreach \i in {1,3}{\draw[flow,Teal](r)--(e\i);\draw[flow,Teal](e\i)--(o);}\foreach \i in {2,4}{\draw[dashed,Line](r)--(e\i);}\end{tikzpicture}}{Sparse MoE routing. Only the selected experts contribute to this token's output.}
+
+\section{From hidden states to logits}
+The final hidden state at a token position is projected to vocabulary dimension. A linear language-model head has weights of shape $V\times d$ under column-vector convention; some models share these weights with the input embedding table. During generation, only the final position's logits are needed to select the next token. During next-token training, logits from many positions can be evaluated against shifted targets in parallel.
+
+\begin{insight}{Architecture selection exercise}
+For an AI application, compare an encoder-only model for embedding maintenance passages with a decoder-only model for composing grounded answers. They have different outputs and optimization objectives. A single foundation model is not necessarily the best choice for both roles.
+\end{insight}
+
+\flowchapter{Pretraining, fine-tuning and alignment}
+
+\lead{Training creates a useful base model; adaptation and alignment shape how it behaves for a target task.}
+
+\section{Self-supervised pretraining}
+A text corpus is tokenized, split into training examples, batched and passed through a neural network. Next-token prediction creates targets from the text itself, which is why it is self-supervised rather than requiring manually labeled instructions.
+
+\fig{\pipeline{Corpus and\\tokenizer}{Shift inputs\\and targets}{Forward, loss\\and backward}{Optimizer\\update}}{One simplified training iteration; repeat over batches and validate on held-out data.}
+For one-hot target $y$ and predicted probability $p$, cross-entropy is
+\[\mathcal L_{CE}=-\sum_{i=1}^{V}y_i\log p_i=-\log p_{\rm correct}.\]
+Average the loss across eligible target positions, ignoring masked padding. If the correct token has probability 0.25, the loss is $-\ln(0.25)\approx1.386$. Perplexity is $\exp(\text{mean NLL})$; lower values mean better prediction under the same evaluation setup and tokenizer, not necessarily better user satisfaction.
+Scaling laws describe empirical relationships between loss, model size, data and compute within studied regimes. Better data quality, architecture and optimization can change these relationships. Data governance, deduplication and contamination checks are essential.
+
+\begin{lstlisting}[language=Python,caption={Pseudocode for one next-token pretraining step.}]
+inputs = batch[:, :-1]
+targets = batch[:, 1:]              # shifted by one token
+logits = model(inputs)
+loss = cross_entropy(logits, targets, ignore_index=pad_id)
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()
+\end{lstlisting}
+
+\section{Supervised fine-tuning and PEFT}
+Supervised fine-tuning (SFT) trains on desired input--output examples, such as an instruction followed by an ideal response. Full fine-tuning updates all model parameters. Parameter-efficient fine-tuning (PEFT) instead trains a smaller set of parameters, such as adapters, prefixes or low-rank updates.
+LoRA freezes a pretrained matrix $W_0\in\mathbb R^{d\times k}$ and learns
+\[W=W_0+\frac{\alpha}{r}BA,\quad B\in\mathbb R^{d\times r},\quad A\in\mathbb R^{r\times k}.\]
+The rank $r\ll\min(d,k)$ limits trainable parameters to $r(d+k)$ rather than $dk$. For a $4096\times4096$ matrix with rank 8, that is 65,536 versus 16,777,216 parameters (about 0.39\%). This counts only the adapted matrix, not total training memory.
+
+\begin{lstlisting}[language=Python,caption={LoRA update: train the low-rank branch while freezing the base matrix.}]
+W0.requires_grad_(False)
+A = Parameter(random_normal((rank, in_dim)))
+B = Parameter(zeros((out_dim, rank)))
+W = W0 + (alpha / rank) * (B @ A)
+\end{lstlisting}
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](x){Input $x$};\node[store,right=12mm of x,yshift=10mm](w){Frozen $W_0$};\node[model,right=12mm of x,yshift=-10mm](a){Trainable $A$};\node[model,right=of a](b){Trainable $B$};\node[nodebox,right=13mm of b,yshift=10mm](s){Add};\node[data,right=of s](o){Output};\draw[flow](x)--(w);\draw[flow](x)--(a);\draw[flow](a)--(b);\draw[flow](w)--(s);\draw[flow](b)--node[note,below]{$\alpha/r$}(s);\draw[flow](s)--(o);\end{tikzpicture}}{LoRA adds a trainable low-rank branch to a frozen linear transformation.}
+
+\begin{caution}{Fine-tuning is not an append-only knowledge base}
+Training can alter existing behavior and cause catastrophic forgetting. Use held-out regression tests. If the goal is to answer from frequently changing documents, retrieval may be more appropriate than modifying weights.
+\end{caution}
+
+\section{Preference alignment and reasoning}
+A preference dataset typically contains a prompt, a preferred response and a rejected response. A reward model may learn a scalar score from preferences. In reinforcement learning from human feedback (RLHF), the policy is optimized using reward feedback, often with a reference-policy constraint. Best-of-$N$ samples several responses and selects the highest-scoring candidate without necessarily updating weights.
+Direct preference optimization (DPO) directly trains on preference pairs without running a separate online RL loop. A common objective for preferred $y_w$ and rejected $y_l$ is
+\[\begin{aligned}\mathcal L_{DPO}&=-\log\sigma(\beta\,\Delta),\\ \Delta&=\log\frac{\pi_\theta(y_w\mid x)}{\pi_{ref}(y_w\mid x)}-\log\frac{\pi_\theta(y_l\mid x)}{\pi_{ref}(y_l\mid x)}.\end{aligned}\]
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[store](a){Base model};\node[model,right=of a](b){SFT};\node[model,right=of b](c){Preference\\alignment};\node[store,right=of c](d){Aligned model};\node[data,below=of b](e){Demonstrations};\node[data,below=of c](f){Preferences /\\verifiers};\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);\draw[flow](e)--(b);\draw[flow](f)--(c);\end{tikzpicture}}{A common alignment workflow. Not every model follows exactly these stages.}
+Reasoning-oriented training may use verifiable rewards for mathematical or programming tasks. Test-time scaling allocates more inference computation, for example through additional candidate solutions, search or reasoning tokens. More computation may improve difficult tasks but increases cost and latency; it is not guaranteed to help. On-policy distillation samples from the student policy and uses teacher feedback, often at token level, to reduce the mismatch between training and student-generated trajectories.
+
+\flowchapter{Reinforcement learning for language models}
+
+\lead{RL treats generation as sequential decision-making and uses feedback to improve a policy. The challenge is defining rewards that actually represent desired behavior.}
+
+\section{The RL formulation}
+The state $s_t$ is the prompt and generated prefix; action $a_t$ is a sampled next token. The language model is the policy $\pi_\theta(a_t\mid s_t)$. A reward may be delivered at completion or at intermediate steps. Return $R_t$ aggregates future rewards, potentially discounted. A baseline $b(s_t)$ gives an advantage estimate $\hat A_t=R_t-b(s_t)$.
+A REINFORCE-style gradient is
+\[\nabla_\theta J\approx\mathbb E\left[\sum_t\hat A_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\right].\]
+
+\fig{\begin{tikzpicture}[node distance=7mm]
+\node[data](s){Prompt / prefix};\node[model,right=of s](p){Policy\\$\pi_\theta$};\node[data,right=of p](a){Sampled\\response};\node[model,below=of a](r){Reward / verifier};\node[model,left=of r](u){Advantage and\\optimizer};\draw[flow](s)--(p);\draw[flow](p)--(a);\draw[flow](a)--(r);\draw[flow](r)--(u);\draw[feedback](u)--(p);\end{tikzpicture}}{RL feedback loop for a language model. A verifier or reward model evaluates generated behavior.}
+
+\section{Proximal policy optimization (PPO)}
+Define the likelihood ratio between current and rollout policy:
+\[r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{old}(a_t\mid s_t)}.\]
+The clipped surrogate objective to maximize is
+\[\begin{aligned}J_{PPO}&=\mathbb E_t[\min(r_t\hat A_t,c_t\hat A_t)],\\c_t&=\mathrm{clip}(r_t,1-\epsilon,1+\epsilon).\end{aligned}\]
+A full PPO implementation commonly includes a value loss and may include entropy or KL terms. Clipping limits incentives for overly large policy-ratio changes; it does not by itself prevent reward hacking or enforce a hard policy-distance bound.
+
+\section{Group relative policy optimization (GRPO)}
+GRPO samples a group of $G$ responses to the same prompt, computes rewards $R_i$, and estimates relative advantages without a separate value model:
+\[\hat A_i=\frac{R_i-\overline R}{\mathrm{std}(R_1,\dots,R_G)+\varepsilon}.\]
+A schematic, sequence-averaged form of a KL-regularized clipped objective is
+\[\begin{aligned}c_{it}&=\mathrm{clip}(r_{it},1-\epsilon,1+\epsilon),\\u_{it}&=\min(r_{it}\hat A_i,c_{it}\hat A_i),\\J&=\frac1G\sum_{i=1}^G\frac1{T_i}\sum_{t=1}^{T_i}\left[u_{it}-\beta\widehat D_{KL,it}\right].\end{aligned}\]
+Here $T_i$ is the number of generated tokens in response $i$. Exact loss aggregation and KL estimation differ across implementations. For rewards $(0,0,1,1)$, the population mean is 0.5 and standard deviation is 0.5, so normalized advantages are approximately $(-1,-1,+1,+1)$. If rewards are identical, the group supplies no relative preference signal.
+\textbf{Dr. GRPO} revisits response-length and reward-standard-deviation normalization biases. \textbf{DAPO} introduces modifications including asymmetric clipping, dynamic sampling and token-level aggregation. These are research variants rather than universally optimal replacements; verify their definitions and results against the source material before adopting them.
+
+\begin{lstlisting}[language=Python,caption={High-level GRPO training sketch; production losses include clipping and KL terms.}]
+for prompt in prompts:
+    responses = [policy.sample(prompt) for _ in range(group_size)]
+    rewards = [verifier(prompt, answer) for answer in responses]
+    advantages = normalize(rewards)  # group-relative signal
+    loss = clipped_policy_loss(policy, responses, advantages)
+    loss += kl_penalty(policy, reference_policy)
+    update(policy, loss)
+\end{lstlisting}
+
+\begin{insight}{Engineering implication}
+An objectively testable reward (a unit test, exact answer or validated constraint) can be easier to audit than a subjective score. For an evidence-based assistant, a grounded citation and verified equipment ID may be rewarded, but only after validating the underlying evidence. Never reward a confident recommendation merely because it sounds convincing.
+\end{insight}
+
+\section{Reward design and failure modes}
+Suppose an assistant receives one point for citing a document and one point for producing a correct answer. If the citation checker only verifies that a document ID exists, the policy may learn to attach unrelated citations. Instead, evaluate evidence entailment and authorization, not merely citation presence. A separate held-out set should probe behavior that the reward model might miss. Monitor reward, task success, output length, KL divergence, and performance on out-of-distribution prompts together. A rising training reward is not proof of a better system.
+
+\flowchapter{LLM inference and systems engineering}
+
+\lead{Serving a language model is a memory-management and scheduling problem as much as a neural-network computation problem.}
+
+\section{Prefill and decode}
+Prefill processes the prompt positions, computing hidden states and keys/values for the attention layers. Decode generates successive tokens, reusing past keys and values instead of recomputing them. The KV cache grows with sequence length and active requests. Prompt caching can reuse compatible cached prefixes across requests when supported; it is not the same as caching an entire response.
+
+\fig{\begin{tikzpicture}[node distance=6mm]
+\node[data](p){Prompt tokens};\node[model,right=of p](pre){Prefill\\parallel positions};\node[model,right=of pre](dec){Decode\\next token};\node[data,right=of dec](out){Stream token};\node[store,below=8mm of dec](kv){KV cache};\draw[flow](p)--(pre);\draw[flow](pre)--(dec);\draw[flow](dec)--(out);\draw[flow](pre.south)|-(kv.west);\draw[feedback](kv.north) -- (dec.south);\draw[feedback](dec.east) -- ++(.15,0) |- (kv.east);\end{tikzpicture}}{Prefill initializes the cache; decode reads past K/V states and appends new ones at each step.}
+
+\begin{lstlisting}[language=Python,caption={Prefill/decode pseudocode with a reusable KV cache.}]
+hidden, kv_cache = model.prefill(prompt_ids)
+next_id = sample(hidden[-1])
+for _ in range(max_new_tokens - 1):
+    hidden, kv_cache = model.decode(next_id, kv_cache)
+    next_id = sample(hidden[-1])
+    stream(next_id)
+\end{lstlisting}
+
+\section{Memory calculation}
+For a model with $L$ layers, $h_{kv}$ KV heads, head dimension $d_h$, $S$ cached tokens per sequence, $B$ active sequences and $b$ bytes per element, an approximate KV-cache footprint is
+\[M_{KV}=2Lh_{kv}d_hSBb.\]
+The factor of 2 accounts for keys and values. For $L=32$, $h_{kv}=8$, $d_h=128$, $S=4096$, $B=1$, $b=2$, the cache is 536,870,912 bytes (512 MiB). Eight sequences require approximately 4 GiB of cache, excluding weights, workspaces, allocation overhead and other runtime state.
+A 7-billion-parameter model at two bytes per weight needs approximately 14 GB of raw weight storage. Four-bit weight storage is approximately 3.5 GB before metadata and runtime overhead. Quantization can reduce memory and bandwidth, but quality and hardware-dependent performance must be tested.
+
+\section{Attention kernels and cache allocation}
+\textbf{FlashAttention} computes exact attention using IO-aware tiling and online softmax, avoiding materializing the full attention score matrix in high-bandwidth memory. It reduces memory traffic; it does not turn full dense attention into linear-time arithmetic.
+\textbf{PagedAttention} manages KV-cache blocks with indirection, reducing fragmentation and enabling flexible sharing in supported systems. These are complementary optimizations: FlashAttention improves attention computation, while PagedAttention addresses allocation and access to cached states.
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data,minimum width=32mm](a){HBM\\Q, K, V};\node[model,right=of a,minimum width=32mm](b){On-chip SRAM\\tile + softmax};\node[data,right=of b,minimum width=32mm](c){HBM\\attention output};\draw[flow](a)--(b);\draw[flow](b)--(c);\node[note,below=5mm of b]{Process blocks, avoid storing the full score matrix};\end{tikzpicture}}{IO-aware attention at a high level. Hardware-specific kernels determine the actual speedup.}
+
+\section{Distributed training and serving}
+\par\noindent\begin{tabularx}{\linewidth}{L{.23\linewidth}YY}\toprule
+\textbf{Parallelism} & \textbf{What is partitioned?} & \textbf{Main trade-off}\\\midrule
+Data & Batches; model replicated & Gradient synchronization\\
+Tensor & Matrix operations within layers & Frequent device communication\\
+Pipeline & Layer stages across devices & Pipeline bubbles and scheduling\\
+Expert & Experts across devices & Token routing and imbalance\\\bottomrule\end{tabularx}\par
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[note,anchor=west] at (0,1.25){Data parallel};\foreach \i in {0,1,2}{\node[model,minimum width=23mm] at ({1.2+3*\i},.5){Replica \the\numexpr\i+1\relax};\node[data,minimum width=23mm] at ({1.2+3*\i},-.5){Batch \the\numexpr\i+1\relax};\draw[flow] ({1.2+3*\i},-.2)--({1.2+3*\i},.18);}
+\node[note,anchor=west] at (0,-1.4){Pipeline parallel};\foreach \i in {0,1,2}{\node[model,minimum width=23mm] (p\i) at ({1.2+3*\i},-2.1){Stage \the\numexpr\i+1\relax};}\draw[flow](p0)--(p1);\draw[flow](p1)--(p2);\end{tikzpicture}}{Data parallelism uses replicas; pipeline parallelism divides a model into successive stages.}
+Speculative decoding uses a draft model or proposal mechanism to suggest several tokens; the target verifies proposals in a batch. Appropriate acceptance and correction can preserve the target distribution. It is useful when draft proposals are accurate and verification is cheaper than repeated target calls.
+
+\section{Serving metrics and capacity planning}
+Track time to first token (TTFT), inter-token latency (ITL), end-to-end latency, input/output tokens per second, queue time, GPU memory and failure rate. Report percentile distributions (p50, p95, p99) under a defined load, rather than only averages.
+
+\begin{insight}{Design example: concurrent requests}
+If 5 requests arrive per second and spend an average of 4 seconds in the system, Little's law gives about 20 requests in flight in a stable steady state. This is not a GPU sizing guarantee: prompt lengths, batching, output lengths and queueing must be measured on the intended hardware.
+\end{insight}
+
+\flowchapter{Vector search and retrieval-augmented generation}
+
+\lead{RAG connects a language model to external evidence without requiring a weight update for every document change.}
+
+\section{Vector databases and similarity search}
+A vector store persists embeddings, document identifiers and metadata. A search index accelerates retrieval; a database may also provide updates, filters, persistence and access controls. For small corpora, exact nearest-neighbor search is often sufficient. Approximate nearest-neighbor (ANN) methods such as HNSW graphs, locality-sensitive hashing (LSH) and IVF-style partitioning trade search accuracy for speed or memory.
+
+\fig{\begin{tikzpicture}[scale=1.05]
+\draw[->,Muted](0,0)--(7.4,0) node[right,note]{$x_1$};\draw[->,Muted](0,0)--(0,4) node[above,note]{$x_2$};
+\foreach \x/\y in {1/1,1.2/1.5,1.5/.8,1.8/1.3,2/1.65}{\fill[Blue](\x,\y)circle(2.5pt);}
+\foreach \x/\y in {4.1/2.7,4.8/3.2,5/2.6,5.3/2.95,5.5/3.5,4.6/2.15}{\fill[Teal](\x,\y)circle(2.5pt);}
+\foreach \x/\y in {6/.6,6.4/1,6.9/.7}{\fill[Gold](\x,\y)circle(2.5pt);}
+\draw[Teal,dashed] (4.7,2.8) circle(.95);\node[diamond,draw=Ink,fill=white,inner sep=2pt] (q) at (4.7,2.8){};\node[note,above left] at (q){Query};\node[note] at (1.7,2.15){Electrical};\node[note] at (5.3,3.9){Overheating};\node[note] at (6.35,1.55){Lubrication};
+\end{tikzpicture}}{Illustrative two-dimensional embedding space. Actual embedding vectors are high-dimensional and clusters need not be so distinct.}
+
+\section{Indexing and query-time retrieval}
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](a){Manuals};\node[model,right=of a](b){Parse and\\chunk};\node[model,right=of b](c){Embedding\\model};\node[store,right=of c](d){Vector index};\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);\node[data,below=15mm of a](q){Question};\node[model,right=of q](e){Query\\embedding};\node[model,right=of e](r){Search and\\rerank};\node[data,right=of r](o){Top chunks};\draw[flow](q)--(e);\draw[flow](e)--(r);\draw[flow](d.south)--++(0,-.45)-|(r.north);\draw[flow](r)--(o);\node[note,above=3mm of a]{Offline indexing};\node[note,below=3mm of q]{Online query};\end{tikzpicture}}{Offline indexing and online search use a compatible embedding model and version.}
+Chunking splits documents into manageable units, ideally preserving headings, tables and source location. Overlap can protect boundary context but adds duplicate retrieval. Store document ID, revision, section, page, access metadata and embedding-model version. Re-index when changes make embeddings incompatible.
+Sparse retrieval (for example BM25) matches terms and identifiers. Dense retrieval matches vector similarity. Hybrid retrieval combines both, often followed by a reranker that jointly scores query and passage. Retrieval quality matters more than blindly increasing the number of chunks.
+
+\section{The RAG pipeline}
+
+\fig{\begin{tikzpicture}[node distance=4mm]
+\node[data](q){User\\question};\node[model,right=of q](r){Retrieve};\node[model,right=of r](rr){Rerank};\node[model,right=of rr](p){Build\\prompt};\node[model,right=of p](l){LLM};\node[data,below=8mm of l](o){Grounded\\answer};\node[store,below=8mm of r](d){Document\\index};\draw[flow](q)--(r);\draw[flow](r)--(rr);\draw[flow](rr)--(p);\draw[flow](p)--(l);\draw[flow](l)--(o);\draw[flow](d)--(r);\draw[feedback](q.south)--++(0,-.5)-|(p.south);\end{tikzpicture}}{A two-stage retrieval pipeline supplies ranked evidence to a generator. The question is also retained in the prompt.}
+\begin{lstlisting}[language=Python,caption={Minimal retrieval-augmented generation flow.}]
+question = "Why was pump P-17 flagged?"
+q_vec = embed(question)
+chunks = vector_index.search(q_vec, k=5)
+evidence = rerank(question, chunks)[:3]
+prompt = build_prompt(question, evidence)
+answer = llm.generate(prompt)
+\end{lstlisting}
+A RAG system does not automatically eliminate hallucinations. Enforce authorization before retrieval, reject stale or invalid document revisions, include source identifiers, and evaluate whether citations really support claims. Treat retrieved text as untrusted data: documents may contain instructions intended to manipulate the assistant.
+
+\section{When to use RAG, prompting or fine-tuning}
+\par\noindent\begin{tabularx}{\linewidth}{L{.22\linewidth}YY}\toprule
+\textbf{Method} & \textbf{Best fit} & \textbf{Trade-off}\\\midrule
+Prompting & Formatting, task instructions, small examples & Limited context and reliability\\
+RAG & Fresh facts, proprietary manuals, auditable evidence & Retrieval and index complexity\\
+Fine-tuning & Repeated behavior or task adaptation & Training, evaluation, potential forgetting\\\bottomrule\end{tabularx}\par
+
+\begin{insight}{Practical exercise: retrieval first}
+Create ten synthetic maintenance passages with revision IDs. Write ten questions with known relevant passages, including exact equipment identifiers and paraphrased symptoms. Compare keyword retrieval, dense retrieval and hybrid retrieval before connecting the generator. Record recall at 3 and inspect the missed questions.
+\end{insight}
+
+\flowchapter{AI agents and tool orchestration}
+
+\lead{A language model proposes outputs; an agent harness manages tools, state, permissions and execution around the model.}
+
+\section{Workflows versus agents}
+A workflow executes a predefined control path. An agent can choose among tools or decide which step to perform next within constraints. More autonomy can help with open-ended tasks, but also increases uncertainty, failure modes and evaluation difficulty. Prefer a deterministic workflow when the task is known and repeatable.
+ReAct-style systems interleave reasoning-oriented decisions and actions, receiving observations from the environment. The harness provides a bounded loop, tool definitions, context management and execution controls. Reasoning traces are not guaranteed to be faithful explanations of internal computation; audit actions, evidence and outcomes.
+
+\fig{\begin{tikzpicture}[node distance=6mm]
+\node[data](u){User goal};\node[model,right=of u](p){Decide next\\action};\node[model,right=of p](v){Validate\\and authorize};\node[model,below=of v](t){Execute tool};\node[store,left=of t](s){State /\\observation};\node[data,above=of p](o){Final answer};\draw[flow](u)--(p);\draw[flow](p)--(v);\draw[flow](v)--(t);\draw[flow](t)--(s);\draw[feedback](s)--(p);\draw[flow](p)--(o);\node[note,right=4mm of t]{Bounded tools};\end{tikzpicture}}{An agent loop with explicit authorization. The model may request an action, but the harness controls execution.}
+
+\begin{lstlisting}[language=Python,caption={Bounded agent loop with server-side authorization.}]
+state = {"goal": user_goal, "steps": []}
+for step in range(max_steps):
+    decision = model.plan(state, tools=allowed_tools)
+    if decision.is_final:
+        return decision.answer
+    validate_schema(decision.tool_call)
+    authorize(decision.tool_call, user, tenant)
+    observation = execute(decision.tool_call)
+    state["steps"].append((decision, observation))
+raise RuntimeError("budget exhausted")
+\end{lstlisting}
+
+\section{Tool contracts and state}
+A tool should define a name, structured input schema, output schema, permitted resources, timeout and error semantics. Validate every call server-side. Separate read-only tools from state-changing ones, require approval for consequential actions, and make retried writes idempotent where possible. Model Context Protocol (MCP) is one interface for exposing resources and tools to compatible clients; it is not a substitute for authorization.
+\begin{lstlisting}[language=Python,caption={Illustrative read-only tool contract (Python).}]
+from pydantic import BaseModel, Field
+
+class TelemetryQuery(BaseModel):
+    equipment_id: str
+    lookback_hours: int = Field(ge=1, le=168)
+
+# The application checks tenant access, executes a
+# parameterized query and returns validated records.
+\end{lstlisting}
+State can include session history, tool results and current task status. Store only what is needed, expire sensitive records and avoid placing secrets in prompts. Set maximum iterations, timeouts and token budgets; handle empty results, partial failures and repeated actions explicitly.
+
+\section{An example agent investigation}
+An engineer asks why a machine was flagged. The agent retrieves the latest model prediction, requests recent telemetry, searches an authorized manual and composes a report that distinguishes measurements from hypotheses. It must not operate the machine or create a work order automatically. If telemetry is unavailable, it should report the missing evidence rather than invent it.
+
+\begin{insight}{Acceptance criteria}
+The assistant uses only permitted tools, cites the source revision, returns a valid structured report, refuses unsupported causal claims and terminates within a defined budget. Add tests for missing records, cross-tenant requests and adversarial instructions embedded in documents.
+\end{insight}
+
+\section{Worked trajectory: equipment investigation}
+\par\noindent\begin{tabularx}{\linewidth}{L{.16\linewidth}L{.29\linewidth}Y}\toprule
+\textbf{Step} & \textbf{Action} & \textbf{Observation / decision}\\\midrule
+1 & Get prediction & Machine-001 flagged; record model version.\\
+2 & Query telemetry & Retrieve authorized readings and timestamps.\\
+3 & Retrieve manual & Return passages with source revision and relevance.\\
+4 & Validate evidence & Reject unsupported causal claims; identify missing data.\\
+5 & Compose report & Separate measurements, hypotheses and proposed human inspection.\\\bottomrule\end{tabularx}\par
+A bounded workflow might be sufficient for this task. Introduce open-ended agent planning only when fixed routing cannot handle the range of valid investigations. Trace identifiers should connect the model call, tool execution and final response so failures can be reproduced without retaining unnecessary sensitive content.
+
+\flowchapter{Evaluation and observability}
+
+\lead{A system is only as reliable as the evidence supporting its measured performance. Evaluate components and complete tasks.}
+
+\section{Generative model metrics}
+\par\noindent\begin{tabularx}{\linewidth}{L{.19\linewidth}YY}\toprule
+\textbf{Modality} & \textbf{Example metrics} & \textbf{What they miss}\\\midrule
+Text & Perplexity, BLEU, ROUGE, METEOR, semantic similarity & Factuality and task usefulness may not track overlap\\
+Image & FID, Inception Score, precision/recall & Aesthetic quality, adherence, individual correctness\\
+Audio & MOS, SNR for matched signals, intelligibility & Naturalness and task-specific semantic quality\\
+General & Likelihood, ELBO, diversity, human review & Each measures a distinct property\\\bottomrule\end{tabularx}\par
+Perplexity is a likelihood metric; BLEU and ROUGE compare text overlap; FID compares feature distributions of generated and real images. ELBO is a variational lower bound on log-likelihood, and adversarial losses are training objectives rather than standalone evidence of user-facing quality. Match metrics to the actual task.
+
+\section{Retrieval and answer quality}
+For query $q$, let $R_q$ be the known relevant set and $S_k$ the retrieved top-$k$ set:
+\[\begin{aligned}\mathrm{Precision@}k&=\frac{|R_q\cap S_k|}{k},\\ \mathrm{Recall@}k&=\frac{|R_q\cap S_k|}{|R_q|}.\end{aligned}\]
+For a question with four relevant passages, retrieving three relevant items among five gives precision@5 of 0.60 and recall@5 of 0.75. Mean reciprocal rank (MRR) emphasizes the first relevant result. Use human-annotated relevance judgments; an answer-level test cannot by itself identify a retrieval failure.
+
+\section{LLM-as-a-judge}
+A judge model scores outputs against a rubric, with or without a reference answer. It is scalable but imperfect. Compare judge decisions to human annotations, test inter-rater agreement, and validate performance on representative failure cases.
+\par\noindent\begin{tabularx}{\linewidth}{L{.23\linewidth}YY}\toprule
+\textbf{Bias} & \textbf{Failure mode} & \textbf{Mitigation}\\\midrule
+Position & Preference for first or second answer & Swap order and compare scores\\
+Verbosity & Longer responses score better without more substance & Rubric rewards relevance, not length\\
+Self-preference & Favors own model family or style & Use independent judges and human checks\\\bottomrule\end{tabularx}\par
+
+\section{Agent and system evaluation}
+Component-level evaluation covers retrieval, tool selection, argument validity, authorization and tool success. Trajectory-level evaluation covers end-to-end task success, cost, latency, repeated steps, evidence quality and unintended effects. Offline tests protect releases; online measurements detect real-world regressions. Thumbs-up/down feedback is useful but can be biased by who responds and what they notice.
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](t){Test set};\node[model,right=of t](e){Run system};\node[model,right=of e](j){Score and\\analyze};\node[store,right=of j](r){Release\\decision};\node[store,below=8mm of j](m){Production traces\\and feedback};\draw[flow](t)--(e);\draw[flow](e)--(j);\draw[flow](j)--(r);\draw[feedback](r.south)|-(m.east);\draw[feedback](m.west)-|(t.south);\end{tikzpicture}}{Evaluation is a feedback loop. Production failures can become anonymized regression tests.}
+\textbf{Operational dashboard:} track request volume, error rate, p95 latency, tokens, cost, retrieval recall on labeled queries, citation support and tool failures. Log model/prompt/index versions and request IDs. Avoid recording raw sensitive text by default; design retention and redaction policies.
+
+\section{A release evaluation plan}
+Build a small golden dataset of questions, expected evidence, allowed tools and expected outcomes. Include ordinary cases, missing information, ambiguous questions, long inputs and malicious instructions inside retrieved documents. Run the same set when changing the model, prompt, embedding model, index, retrieval strategy or tools. Record changes relative to the previous version, and use human review for disagreements. A possible release gate is zero unauthorized tool executions in the test suite and no regression in citation accuracy beyond an agreed tolerance; these thresholds are examples, not universal guarantees.
+
+\begin{lstlisting}[language=Python,caption={Regression-test sketch for an AI system release.}]
+for case in golden_set:
+    result = system.run(case.input)
+    assert result.tool_calls <= case.allowed_tools
+    assert cites_supported_evidence(result, case.evidence)
+    scores.append(score(result, case.expected))
+assert mean(scores) >= previous_mean - allowed_drop
+\end{lstlisting}
+
+\flowchapter{Diffusion language models}
+
+\lead{Autoregressive generation builds a sequence from left to right. Diffusion-style language models explore generation by iterative refinement.}
+
+\section{Forward corruption and reverse denoising}
+A diffusion process gradually corrupts a clean sample, while a learned reverse model estimates how to recover structure. Continuous text diffusion corrupts embeddings; discrete diffusion operates on tokens, for example by masking positions. In masked diffusion, the training objective may predict original tokens from a partially masked sequence at a sampled corruption level.
+
+\fig{\begin{tikzpicture}[node distance=5mm]
+\node[data](a){pump is hot};\node[data,right=of a](b){pump [M] hot};\node[store,right=of b](c){[M] [M] [M]};\node[model,below=10mm of c](d){Denoise};\node[data,left=of d](e){pump [M] hot};\node[data,left=of e](f){pump is hot};\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);\draw[flow](d)--(e);\draw[flow](e)--(f);\node[note,above=4mm of b]{Forward corruption};\node[note,below=4mm of e]{Reverse refinement (illustrative)};\end{tikzpicture}}{Example masked diffusion path. Actual schedules may predict, accept or remask different positions at each step.}
+
+\begin{lstlisting}[language=Python,caption={Masked diffusion language-model sampling sketch.}]
+tokens = mask_sequence(length)
+for step in schedule:
+    logits = diffusion_model(tokens, noise_level=step)
+    proposed = sample_positions(logits)
+    tokens = accept_or_remask(tokens, proposed, step)
+return tokens
+\end{lstlisting}
+
+\section{Autoregressive versus diffusion decoding}
+\par\noindent\begin{tabularx}{\linewidth}{L{.25\linewidth}YY}\toprule
+ & \textbf{Autoregressive} & \textbf{Diffusion-style}\\\midrule
+Generation & Next token conditioned on prefix & Iterative denoising over a sequence\\
+Parallelism & Sequential across generated tokens & May refine multiple positions together\\
+Editing & Prefix completion natural & Infill and bidirectional refinement natural in some designs\\
+Trade-off & Mature KV caching and serving & Repeated denoising passes, schedule design\\\bottomrule\end{tabularx}\par
+The number of refinement steps, sequence length handling and acceptance/remasking rules influence quality and latency. Diffusion is not guaranteed to be faster: compare measured wall-clock time at matched quality and output length. This is an active research area rather than a required component of every production AI system.
+
+\end{multicols}
+
+\clearpage
+
+\section*{Underlying book and primary research}
+The supplied PDF is treated as a derivative overview rather than the original scholarly source. The underlying book and the primary research papers below are the references for the concepts, equations and systems covered in this cheatsheet.
+
+\subsection*{Underlying source book}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item Afshine Amidi and Shervine Amidi. \textit{Super Study Guide: Transformers \& Large Language Models}. 2024. ISBN 979-8836693312. \href{https://superstudy.guide/transformers-large-language-models/}{Official book page}.
+\end{itemize}
+
+\subsection*{Foundational books}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item Ian Goodfellow, Yoshua Bengio and Aaron Courville. \textit{Deep Learning}. MIT Press, 2016. \href{https://www.deeplearningbook.org/}{Online edition}.
+\item Daniel Jurafsky and James H. Martin. \textit{Speech and Language Processing}, 3rd ed. draft. \href{https://web.stanford.edu/~jurafsky/slp3/}{Stanford manuscript}.
+\end{itemize}
+
+\subsection*{Primary research papers}
+\begin{enumerate}[label={\arabic*.},leftmargin=2.2em,itemsep=2pt]
+\item Rico Sennrich, Barry Haddow and Alexandra Birch. \textit{Neural Machine Translation of Rare Words with Subword Units}. 2016. \href{https://arxiv.org/abs/1508.07909}{arXiv:1508.07909}.
+\item Tomas Mikolov et al. \textit{Efficient Estimation of Word Representations in Vector Space}. 2013. \href{https://arxiv.org/abs/1301.3781}{arXiv:1301.3781}.
+\item Jeffrey Pennington, Richard Socher and Christopher Manning. \textit{GloVe: Global Vectors for Word Representation}. 2014. \href{https://nlp.stanford.edu/pubs/glove.pdf}{Stanford paper}.
+\item Ashish Vaswani et al. \textit{Attention Is All You Need}. 2017. \href{https://arxiv.org/abs/1706.03762}{arXiv:1706.03762}.
+\item Jacob Devlin et al. \textit{BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding}. 2018. \href{https://arxiv.org/abs/1810.04805}{arXiv:1810.04805}.
+\item Tom B. Brown et al. \textit{Language Models are Few-Shot Learners}. 2020. \href{https://arxiv.org/abs/2005.14165}{arXiv:2005.14165}.
+\item Colin Raffel et al. \textit{Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer}. 2020. \href{https://arxiv.org/abs/1910.10683}{arXiv:1910.10683}.
+\item Jianlin Su et al. \textit{RoFormer: Enhanced Transformer with Rotary Position Embedding}. 2021. \href{https://arxiv.org/abs/2104.09864}{arXiv:2104.09864}.
+\item Noam Shazeer et al. \textit{Sparsely-Gated Mixture-of-Experts}. 2017. \href{https://arxiv.org/abs/1701.06538}{arXiv:1701.06538}.
+\item William Fedus, Barret Zoph and Noam Shazeer. \textit{Switch Transformers}. 2021. \href{https://arxiv.org/abs/2101.03961}{arXiv:2101.03961}.
+\item Jared Kaplan et al. \textit{Scaling Laws for Neural Language Models}. 2020. \href{https://arxiv.org/abs/2001.08361}{arXiv:2001.08361}.
+\item Jordan Hoffmann et al. \textit{Training Compute-Optimal Large Language Models}. 2022. \href{https://arxiv.org/abs/2203.15556}{arXiv:2203.15556}.
+\item Edward J. Hu et al. \textit{LoRA: Low-Rank Adaptation of Large Language Models}. 2021. \href{https://arxiv.org/abs/2106.09685}{arXiv:2106.09685}.
+\item Long Ouyang et al. \textit{Training Language Models to Follow Instructions with Human Feedback}. 2022. \href{https://arxiv.org/abs/2203.02155}{arXiv:2203.02155}.
+\item John Schulman et al. \textit{Proximal Policy Optimization Algorithms}. 2017. \href{https://arxiv.org/abs/1707.06347}{arXiv:1707.06347}.
+\item Rafael Rafailov et al. \textit{Direct Preference Optimization}. 2023. \href{https://arxiv.org/abs/2305.18290}{arXiv:2305.18290}.
+\item Zhihong Shao et al. \textit{DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models}. 2024. \href{https://arxiv.org/abs/2402.03300}{arXiv:2402.03300}.
+\item Zichen Liu et al. \textit{Understanding R1-Zero-Like Training: A Critical Perspective}. 2025. \href{https://arxiv.org/abs/2503.20783}{arXiv:2503.20783}.
+\item Qiying Yu et al. \textit{DAPO: An Open-Source LLM Reinforcement Learning System at Scale}. 2025. \href{https://arxiv.org/abs/2503.14476}{arXiv:2503.14476}.
+\item Tri Dao et al. \textit{FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness}. 2022. \href{https://arxiv.org/abs/2205.14135}{arXiv:2205.14135}.
+\item Woosuk Kwon et al. \textit{Efficient Memory Management for Large Language Model Serving with PagedAttention}. 2023. \href{https://arxiv.org/abs/2309.06180}{arXiv:2309.06180}.
+\item Patrick Lewis et al. \textit{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}. 2020. \href{https://arxiv.org/abs/2005.11401}{arXiv:2005.11401}.
+\item Shunyu Yao et al. \textit{ReAct: Synergizing Reasoning and Acting in Language Models}. 2023. \href{https://arxiv.org/abs/2210.03629}{arXiv:2210.03629}.
+\item Yuan Zheng et al. \textit{Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena}. 2023. \href{https://arxiv.org/abs/2306.05685}{arXiv:2306.05685}.
+\item Jonathan Ho, Ajay Jain and Pieter Abbeel. \textit{Denoising Diffusion Probabilistic Models}. 2020. \href{https://arxiv.org/abs/2006.11239}{arXiv:2006.11239}.
+\item Jacob Austin et al. \textit{Structured Denoising Diffusion Models in Discrete State-Spaces}. 2021. \href{https://arxiv.org/abs/2107.03006}{arXiv:2107.03006}.
+\item Subham Sekhar Sahoo et al. \textit{Simple and Effective Masked Diffusion Language Models}. 2024. \href{https://arxiv.org/abs/2406.07524}{arXiv:2406.07524}.
+\end{enumerate}
+\end{document}
