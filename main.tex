@@ -98,8 +98,8 @@
 \titleformat{\subsection}
   {\normalsize\sffamily\bfseries\color{Teal}}
   {\thesubsection}{0.45em}{}
-\titlespacing*{\section}{0pt}{8pt}{3pt}
-\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
 
 % Headers and footers
 \pagestyle{fancy}
@@ -243,7 +243,7 @@
 % Continuous chapters in a single three-column reading flow.
 \makeatletter
 \newcommand{\flowchapter}[1]{%
-  \par\addvspace{9pt}%
+  \par\addvspace{14pt}%
   \noindent\begin{minipage}{\linewidth}%
     \refstepcounter{chapter}%
     \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}%
@@ -257,7 +257,7 @@
   \par\nopagebreak[3]%
 }
 \newcommand{\flowheading}[1]{%
-  \par\addvspace{10pt}%
+  \par\addvspace{13pt}%
   \noindent\begin{minipage}{\linewidth}%
     {\sffamily\bfseries\color{Ink}\Large #1\par}%
     \nobreak\vspace{2pt}%
@@ -302,7 +302,7 @@
 {\color{Ink}\sffamily\bfseries\fontsize{32}{36}\selectfont Modern AI Systems\par}
 {\sffamily\color{Muted}\Large From Transformers and LLMs to Production Chatbots\par}
 {\sffamily\color{Muted}\small Robins Yadav \quad / \quad \href{https://github.com/robinyUArizona}{GitHub: robinyUArizona}\par}
-\vspace{5pt}
+\vspace{12pt}
 \begin{multicols}{3}
 \raggedcolumns
 
